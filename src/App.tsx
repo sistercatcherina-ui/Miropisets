@@ -1,0 +1,22 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from './components/Toast';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ProjectPage } from './pages/ProjectPage';
+import { PwaWatcher } from './PwaWatcher';
+
+// HashRouter: адреса вида …/Miropisets/#/project/123 — так страницы
+// открываются на GitHub Pages без настройки сервера.
+export function App() {
+  return (
+    <ToastProvider>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/project/:id" element={<ProjectPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+      <PwaWatcher />
+    </ToastProvider>
+  );
+}
