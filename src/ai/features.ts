@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getAdapter } from './index';
 import { buildProjectContext, describeCard, renameRefs, resolveRefs } from './context';
 import type { SchemeId } from './schemes';
+import { guideContext } from './guides';
 import { loadProjectData } from '../storage/projectData';
 import type { Card, ChatMessage } from '../storage/types';
 import { TEMPLATES } from '../cards/templates';
@@ -11,6 +12,9 @@ import { t } from '../i18n';
  * Функции ИИ-помощника. Каждая собирает сводку проекта, отправляет задание выбранному сервису
  * и возвращает проверенный результат. Ничего в проекте не меняют — только предлагают.
  */
+/** Учебники (если есть) — отдельным блоком перед заданием. */
+const withGuides = (g: string) => (g ? `\n\n${g}` : '');
+
 const BASE = `Ты — опытный литературный редактор и консультант по сюжету, устройству вымышленных миров и персонажам.
 Ты помогаешь автору (писателю, сценаристу или блогеру) с его проектом.
 Отвечай по-русски, тепло, конкретно и по делу.
@@ -45,6 +49,7 @@ export async function findMissing(projectId: string, card?: Card, signal?: Abort
   const task = card
     ? 'Найди, чего не хватает в этой карточке, чтобы она была живой и полезной для истории: пустые важные поля, неясная мотивация, нет связей, нет конфликта, нет роли в сюжете.'
     : 'Найди главные пробелы в проекте: персонажи без мотивации или цели, необъяснённые правила мира (откуда деньги, как работает магия), места без роли в сюжете, провисающие сюжетные линии, нет конфликта или антагониста, нет связей между важными персонажами.';
+  const guides = await guideContext(card ? `${target} ${task}` : `структура сюжета конфликт мотивация персонаж цель арка ${task}`);
   const adapter = await getAdapter();
   const res = await adapter.json({
     system: BASE,
@@ -54,7 +59,7 @@ export async function findMissing(projectId: string, card?: Card, signal?: Abort
     messages: [
       {
         role: 'user',
-        content: `${ctx.text}${target}\n\nЗАДАНИЕ: ${task}
+        content: `${ctx.text}${target}${withGuides(guides)}\n\nЗАДАНИЕ: ${task}
 Дай от 3 до 8 пунктов, самые важные первыми.
 title — суть пробела коротко (до 8 слов).
 detail — 1–3 предложения: почему это важно и с какого вопроса автору начать.
@@ -109,6 +114,7 @@ export async function suggestField(
 ): Promise<string[]> {
   const ctx = await context(projectId);
   const refOf = (id: string) => [...ctx.refs].find(([, v]) => v === id)?.[0];
+  const guides = await guideContext(`${field.label} ${field.hint} ${card.title}`);
   const adapter = await getAdapter();
   const res = await adapter.json({
     system: BASE,
@@ -121,7 +127,7 @@ export async function suggestField(
         content: `${ctx.text}
 
 КАРТОЧКА:
-${describeCard(card, refOf(card.id) ?? '[?]', refOf)}
+${describeCard(card, refOf(card.id) ?? '[?]', refOf)}${withGuides(guides)}
 
 ЗАДАНИЕ: Предложи ровно 3 заметно разных варианта для поля «${field.label}» (${field.hint}).
 ${field.current.trim() ? `Сейчас в поле написано: «${field.current.trim()}». Предложи варианты, которые его развивают или улучшают.` : 'Поле пока пустое.'}
@@ -142,6 +148,8 @@ export async function chatReply(
   signal?: AbortSignal,
 ): Promise<string> {
   const ctx = await context(projectId);
+  const recent = history.slice(-30);
+  const guides = await guideContext(recent.at(-1)?.content ?? '');
   const adapter = await getAdapter();
   let acc = '';
   const raw = await adapter.text({
@@ -151,7 +159,12 @@ export async function chatReply(
 
 СОДЕРЖАНИЕ ПРОЕКТА:
 ${ctx.text}`,
-    messages: history.slice(-30).map((m) => ({ role: m.role, content: m.content })),
+    messages: recent.map((m, i) =>
+      // К последнему вопросу добавляем подходящие правила из учебников (историю переписки не меняем).
+      i === recent.length - 1 && m.role === 'user' && guides
+        ? { role: m.role, content: `${guides}\n\nВОПРОС АВТОРА: ${m.content}` }
+        : { role: m.role, content: m.content },
+    ),
     onText: (d) => {
       acc += d;
       onUpdate(renameRefs(ctx, acc));
@@ -168,6 +181,7 @@ export async function fillScheme(projectId: string, scheme: SchemeId, signal?: A
   const ctx = await context(projectId);
   const sc = t.ai.schemes[scheme];
   const list = sc.beats.map(([name, about], i) => `${i + 1}. ${name} — ${about}`).join('\n');
+  const guides = await guideContext(`${sc.name} ${sc.beats.map(([n]) => n).join(' ')} структура акт`);
   const adapter = await getAdapter();
   const res = await adapter.json({
     system: BASE,
@@ -177,7 +191,7 @@ export async function fillScheme(projectId: string, scheme: SchemeId, signal?: A
     messages: [
       {
         role: 'user',
-        content: `${ctx.text}
+        content: `${ctx.text}${withGuides(guides)}
 
 ЗАДАНИЕ: Разложи историю автора по схеме «${sc.name}». Шаги схемы:
 ${list}

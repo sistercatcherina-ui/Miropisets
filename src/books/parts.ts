@@ -1,4 +1,4 @@
-import type { Book, BookChunk } from '../storage/types';
+import type { TextChunk } from '../storage/types';
 
 /** Размер одной части книги для разбора ИИ (в знаках). */
 export const PART_SIZE = 30_000;
@@ -7,7 +7,7 @@ export const PART_SIZE = 30_000;
  * Делит книгу на части для ИИ. Внутри части вставлены метки глав «=== Глава N: название ===»,
  * чтобы ИИ мог указать, в каких главах что встречается.
  */
-export function buildParts(book: Book, chunks: BookChunk[]): string[] {
+export function buildParts(book: { chapters: { title: string }[] }, chunks: TextChunk[]): string[] {
   const parts: string[] = [];
   let buf = '';
   let lastChapter = 0;

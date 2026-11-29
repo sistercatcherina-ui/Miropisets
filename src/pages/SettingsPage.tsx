@@ -198,6 +198,12 @@ export function SettingsPage() {
         </section>
 
         <Link
+          to="/library"
+          className="inline-flex min-h-12 items-center justify-center self-start rounded-xl border border-line bg-surface px-5 font-medium text-ink hover:bg-surface-2"
+        >
+          {t.guides.title}
+        </Link>
+        <Link
           to="/install"
           className="inline-flex min-h-12 items-center justify-center self-start rounded-xl border border-line bg-surface px-5 font-medium text-ink hover:bg-surface-2"
         >

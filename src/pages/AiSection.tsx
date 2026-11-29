@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useGuides } from '../storage/guides';
 import { Button } from '../components/Button';
 import { SparkleIcon } from '../components/Icons';
 import { FindingsDialog } from '../ai/ui/FindingsDialog';
@@ -13,6 +14,8 @@ export function AiSection({ projectId, onOpenChat }: { projectId: string; onOpen
   const navigate = useNavigate();
   const [findings, setFindings] = useState<'missing' | 'contradictions' | null>(null);
   const [plot, setPlot] = useState(false);
+  const guides = useGuides();
+  const enabledGuides = guides?.filter((g) => g.enabled).length ?? 0;
 
   return (
     <section aria-labelledby="ai-title" className="px-2">
@@ -34,6 +37,16 @@ export function AiSection({ projectId, onOpenChat }: { projectId: string; onOpen
           {t.ai.chat}
         </Button>
       </div>
+      <Link
+        to="/library"
+        className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2 hover:border-primary"
+      >
+        <span>
+          <span className="block font-medium text-heading">{t.guides.title}</span>
+          <span className="block text-sm text-muted">{t.guides.linkHint(enabledGuides)}</span>
+        </span>
+        <span aria-hidden className="text-muted">→</span>
+      </Link>
       <FindingsDialog
         open={!!findings}
         kind={findings ?? 'missing'}

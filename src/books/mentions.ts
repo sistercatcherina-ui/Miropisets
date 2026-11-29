@@ -1,4 +1,4 @@
-import type { BookChunk, BookEntity } from '../storage/types';
+import type { BookChunk, BookEntity, TextChunk } from '../storage/types';
 
 /** Слова-обращения, которые не считаем именем: «Капитан Ольга» → ищем «Ольга». */
 const TITLES = new Set(
@@ -78,7 +78,7 @@ export function queryStems(q: string): string[] {
 }
 
 /** Находит самые подходящие к вопросу фрагменты книги (поиск по словам с весами). */
-export function searchChunks(question: string, chunks: BookChunk[], entities: BookEntity[], limit = 8): BookChunk[] {
+export function searchChunks<C extends TextChunk>(question: string, chunks: C[], entities: BookEntity[], limit = 8): C[] {
   let stems = queryStems(question);
   // Если в вопросе есть имя героя — ищем и по другим его именам.
   const qStems = new Set(stems);
