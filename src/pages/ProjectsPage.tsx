@@ -12,6 +12,7 @@ import { createDemoProject, demoWasCreated } from '../storage/demo';
 import type { Project } from '../storage/types';
 import { formatDate, t } from '../i18n';
 import { BackupPanel } from './BackupPanel';
+import { InstallHint } from './InstallHint';
 import { useProjectActions } from './useProjectActions';
 
 export function ProjectsPage() {
@@ -81,6 +82,8 @@ export function ProjectsPage() {
         )}
 
         <BackupPanel hasProjects={!!projects?.length} />
+
+        <InstallHint />
       </main>
 
       <ProjectFormDialog

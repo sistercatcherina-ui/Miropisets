@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
 import { Field, TextInput } from '../components/Field';
@@ -196,6 +196,13 @@ export function SettingsPage() {
           <p className="text-sm text-muted">{t.settings.costNote}</p>
           {p === 'claude' && <p className="text-sm text-muted">{t.settings.fallbackNote}</p>}
         </section>
+
+        <Link
+          to="/install"
+          className="inline-flex min-h-12 items-center justify-center self-start rounded-xl border border-line bg-surface px-5 font-medium text-ink hover:bg-surface-2"
+        >
+          {t.install.link}
+        </Link>
       </main>
     </>
   );
