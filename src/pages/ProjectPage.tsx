@@ -12,6 +12,7 @@ import { formatDate, t } from '../i18n';
 import { useProjectActions } from './useProjectActions';
 import { BoardsSection } from './BoardsSection';
 import { CardsSection } from './CardsSection';
+import { BooksSection } from './BooksSection';
 import { AiSection } from './AiSection';
 import { SettingsLink } from '../components/SettingsLink';
 import { ChatButton, ChatPanel } from '../ai/ui/ChatPanel';
@@ -113,17 +114,7 @@ export function ProjectPage() {
 
         <AiSection projectId={project.id} onOpenChat={() => setChat(true)} />
 
-        <section className="px-2">
-          <h2 className="text-xl font-semibold">{t.project.comingSoon}</h2>
-          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {t.project.modules.map((m) => (
-              <li key={m.title} className="rounded-2xl border border-dashed border-line bg-surface/60 p-4">
-                <div className="font-semibold text-heading">{m.title}</div>
-                <div className="text-muted">{m.text}</div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <BooksSection projectId={project.id} />
 
         <p className="px-2 text-sm text-muted">
           {t.project.created}: {formatDate(project.createdAt)} · {t.projects.updated}: {formatDate(project.updatedAt)}
