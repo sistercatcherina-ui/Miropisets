@@ -9,10 +9,12 @@ interface Props {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Широкое окно (например, карточка поверх доски). */
+  wide?: boolean;
 }
 
 /** Всплывающее окно на основе встроенного <dialog>: закрывается крестиком, Esc и нажатием на фон. */
-export function Modal({ open, title, onClose, children, footer }: Props) {
+export function Modal({ open, title, onClose, children, footer, wide }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Modal({ open, title, onClose, children, footer }: Props) {
         if (e.target === ref.current) onClose();
       }}
       aria-labelledby="modal-title"
-      className="m-auto w-[min(34rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-2rem)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-card"
+      className={`m-auto ${wide ? 'w-[min(48rem,calc(100vw-1rem))]' : 'w-[min(34rem,calc(100vw-1.5rem))]'} max-h-[calc(100dvh-1rem)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-card`}
     >
       {open && (
         <div className="flex flex-col gap-4 p-5 sm:p-6">

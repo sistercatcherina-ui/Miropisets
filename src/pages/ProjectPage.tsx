@@ -4,13 +4,14 @@ import { AppHeader } from '../components/AppHeader';
 import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
 import { KindPicker } from '../components/KindPicker';
 import { Menu } from '../components/Menu';
-import { TextArea } from '../components/Field';
+import { TextArea, TitleInput } from '../components/Field';
 import { updateProject, useProject } from '../storage/projects';
 import type { Project } from '../storage/types';
 import { useAutosave, type SaveStatus } from '../storage/useAutosave';
 import { formatDate, t } from '../i18n';
 import { useProjectActions } from './useProjectActions';
 import { BoardsSection } from './BoardsSection';
+import { CardsSection } from './CardsSection';
 
 type Draft = Pick<Project, 'id' | 'name' | 'kind' | 'description'>;
 
@@ -64,14 +65,14 @@ export function ProjectPage() {
       <AppHeader>{back}</AppHeader>
       <main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6">
         <div className="flex items-start gap-2">
-          <input
+          <TitleInput
             aria-label={t.projects.nameLabel}
             value={draft.name}
             maxLength={120}
             placeholder={t.projects.untitled}
             onChange={(e) => change({ name: e.target.value })}
             onBlur={() => void flush()}
-            className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2 py-1 font-serif text-3xl font-semibold text-heading hover:border-line focus:border-accent focus:outline-none sm:text-4xl"
+            className="min-w-0 flex-1 text-3xl sm:text-4xl"
           />
           <Menu label={t.projects.actions} items={menuItems(project).filter((i) => i.label !== t.common.rename)} />
         </div>
@@ -94,6 +95,8 @@ export function ProjectPage() {
         </label>
 
         <BoardsSection projectId={project.id} />
+
+        <CardsSection projectId={project.id} />
 
         <section className="px-2">
           <h2 className="text-xl font-semibold">{t.project.comingSoon}</h2>

@@ -26,11 +26,19 @@ import { useAutosave } from '../storage/useAutosave';
 import { BoardCtx, noteInputId, type BoardApi } from './BoardContext';
 import { NOTE_MIN_HEIGHT, NOTE_WIDTH } from './constants';
 import { FloatingEdge } from './FloatingEdge';
-import { toContent, toFlow, toFlowEdge, type FlowEdge, type NoteFlowNode } from './model';
+import { toContent, toFlow, toFlowEdge, type BoardFlowNode, type FlowEdge, type NoteFlowNode } from './model';
 import { NoteNode } from './NoteNode';
+import { CardNode } from './CardNode';
+import { CardPicker } from '../cards/CardPicker';
+import { NewCardDialog } from '../cards/NewCardDialog';
+import { CardTypeIcon } from '../cards/cardStyle';
+import { CardEditor } from '../cards/CardEditor';
+import { Modal } from '../components/Modal';
+import { createCard, useCards } from '../storage/cards';
+import type { Card } from '../storage/types';
 import { t } from '../i18n';
 
-const nodeTypes = { note: NoteNode };
+const nodeTypes = { note: NoteNode, card: CardNode };
 const edgeTypes = { floating: FloatingEdge };
 const HISTORY_LIMIT = 100;
 
@@ -43,7 +51,7 @@ export function BoardCanvas(props: { board: Board; initial: BoardContent }) {
 }
 
 function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
-  const rf = useReactFlow<NoteFlowNode, FlowEdge>();
+  const rf = useReactFlow<BoardFlowNode, FlowEdge>();
   const toast = useToast();
   const wrapper = useRef<HTMLDivElement>(null);
   const start = useMemo(() => toFlow(initial), [initial]);
@@ -53,7 +61,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
   const [edges, setEdgesState] = useState(start.edges);
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
-  const setBoth = useCallback((n: NoteFlowNode[], e: FlowEdge[]) => {
+  const setBoth = useCallback((n: BoardFlowNode[], e: FlowEdge[]) => {
     nodesRef.current = n;
     edgesRef.current = e;
     setNodesState(n);
@@ -64,6 +72,12 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
   const [labelFor, setLabelFor] = useState<string | null>(null);
   const lastColor = useRef<NoteColor>('sky');
+  // Карточки проекта: для показа на доске и для выбора
+  const cards = useCards(board.projectId);
+  const cardsById = useMemo(() => new Map((cards ?? []).map((c) => [c.id, c])), [cards]);
+  const [openCardId, setOpenCardId] = useState<string | null>(null);
+  const [cardPicker, setCardPicker] = useState(false);
+  const [newCard, setNewCard] = useState(false);
   /** Записка или стрелка, только что созданная: её первое заполнение не считается отдельным шагом отмены. */
   const fresh = useRef<string | null>(null);
 
@@ -78,7 +92,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
   const snapshot = useCallback(() => toContent(nodesRef.current, edgesRef.current), []);
 
   const commit = useCallback(
-    (n: NoteFlowNode[], e: FlowEdge[], before: BoardContent = snapshot()) => {
+    (n: BoardFlowNode[], e: FlowEdge[], before: BoardContent = snapshot()) => {
       past.current.push(before);
       if (past.current.length > HISTORY_LIMIT) past.current.shift();
       future.current = [];
@@ -92,7 +106,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
 
   /** Изменение без нового шага истории (дописываем только что созданное). */
   const amend = useCallback(
-    (n: NoteFlowNode[], e: FlowEdge[]) => {
+    (n: BoardFlowNode[], e: FlowEdge[]) => {
       setBoth(n, e);
       schedule(toContent(n, e));
     },
@@ -156,7 +170,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
     }
   };
 
-  const selectOnly = (n: NoteFlowNode[], id: string | null) => n.map((x) => ({ ...x, selected: x.id === id }));
+  const selectOnly = (n: BoardFlowNode[], id: string | null) => n.map((x) => ({ ...x, selected: x.id === id }));
 
   const connect = useCallback(
     (source: string, target: string) => {
@@ -194,19 +208,21 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
         const wasFresh = fresh.current === id;
         if (wasFresh) fresh.current = null;
         const node = nodesRef.current.find((n) => n.id === id);
-        if (!node || node.data.text === text) return;
-        const next = nodesRef.current.map((n) => (n.id === id ? { ...n, data: { ...n.data, text } } : n));
+        if (!node || node.type !== 'note' || node.data.text === text) return;
+        const next = nodesRef.current.map((n) => (n.id === id && n.type === 'note' ? { ...n, data: { ...n.data, text } } : n));
         if (wasFresh) amend(next, edgesRef.current);
         else commit(next, edgesRef.current);
       },
       setColor: (id, color) => {
         lastColor.current = color;
         commit(
-          nodesRef.current.map((n) => (n.id === id ? { ...n, data: { ...n.data, color } } : n)),
+          nodesRef.current.map((n) => (n.id === id && n.type === 'note' ? { ...n, data: { ...n.data, color } } : n)),
           edgesRef.current,
         );
       },
-      deleteNote: (id) => {
+      openCard: (cardId) => setOpenCardId(cardId),
+      cardsById,
+      removeNode: (id) => {
         commit(
           nodesRef.current.filter((n) => n.id !== id),
           edgesRef.current.filter((e) => e.source !== id && e.target !== id),
@@ -221,16 +237,54 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
       editEdgeLabel: (id) => setLabelFor(id),
       deleteEdge: (id) => commit(nodesRef.current, edgesRef.current.filter((e) => e.id !== id)),
     }),
-    [editingId, connectingFrom, amend, commit, setBoth],
+    [editingId, connectingFrom, amend, commit, setBoth, cardsById],
   );
 
-  const addNote = () => {
+  /** Свободное место в центре экрана для нового предмета. */
+  const freeCenter = () => {
     const r = wrapper.current!.getBoundingClientRect();
     const c = rf.screenToFlowPosition({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
     let pos = { x: c.x - NOTE_WIDTH / 2, y: c.y - NOTE_MIN_HEIGHT / 2 };
     while (nodesRef.current.some((n) => Math.abs(n.position.x - pos.x) < 20 && Math.abs(n.position.y - pos.y) < 20)) {
       pos = { x: pos.x + 32, y: pos.y + 32 };
     }
+    return pos;
+  };
+
+  const placeCard = (card: Card) => {
+    const node: BoardFlowNode = {
+      id: newId(),
+      type: 'card',
+      position: freeCenter(),
+      data: { cardId: card.id },
+      selected: true,
+      initialWidth: NOTE_WIDTH,
+      initialHeight: 96,
+    };
+    commit([...nodesRef.current.map((n) => ({ ...n, selected: false })), node], edgesRef.current);
+    setConnectingFrom(null);
+  };
+
+  const cardsOnBoard = useMemo(
+    () => new Set(nodes.flatMap((n) => (n.type === 'card' ? [n.data.cardId] : []))),
+    [nodes],
+  );
+
+  // Если карточку удалили, убираем её с доски (вместе со стрелками).
+  useEffect(() => {
+    if (!cards) return;
+    const gone = new Set(
+      nodesRef.current.filter((n) => n.type === 'card' && !cardsById.has(n.data.cardId)).map((n) => n.id),
+    );
+    if (!gone.size) return;
+    amend(
+      nodesRef.current.filter((n) => !gone.has(n.id)),
+      edgesRef.current.filter((e) => !gone.has(e.source) && !gone.has(e.target)),
+    );
+  }, [cardsById]);
+
+  const addNote = () => {
+    const pos = freeCenter();
     const node: NoteFlowNode = {
       id: newId(),
       type: 'note',
@@ -252,7 +306,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
 
   // События React Flow
   const onNodesChange = useCallback(
-    (changes: NodeChange<NoteFlowNode>[]) => {
+    (changes: NodeChange<BoardFlowNode>[]) => {
       // удаление обрабатываем в onDelete, чтобы его можно было отменить
       const next = applyNodeChanges(
         changes.filter((c) => c.type !== 'remove'),
@@ -290,7 +344,7 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
   return (
     <BoardCtx.Provider value={api}>
       <div ref={wrapper} className="board relative h-full w-full">
-        <ReactFlow<NoteFlowNode, FlowEdge>
+        <ReactFlow<BoardFlowNode, FlowEdge>
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
@@ -362,8 +416,18 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
 
         {/* Нижняя панель: добавить, отменить, вернуть */}
         <div className="absolute bottom-0 left-0 z-10 flex gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <Button variant="accent" icon={<PlusIcon />} onClick={addNote} aria-label={t.board.addNoteFull}>
+          <Button variant="accent" icon={<PlusIcon />} onClick={addNote} aria-label={t.board.addNoteFull} className="px-4 sm:px-5">
             {t.board.addNote}
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<CardTypeIcon type="character" />}
+            onClick={() => setCardPicker(true)}
+            aria-label={t.board.addCardFull}
+            title={t.board.addCardFull}
+            className="px-3 shadow-card sm:px-5"
+          >
+            <span className="hidden sm:inline">{t.board.addCard}</span>
           </Button>
           <div className="flex rounded-xl border border-line bg-surface shadow-card">
             <IconButton label={t.board.undo} onClick={undo} disabled={!past.current.length} className="rounded-xl disabled:opacity-40">
@@ -376,7 +440,8 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
         </div>
 
         {/* Масштаб */}
-        <div className="absolute bottom-0 right-0 z-10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {/* на телефоне — над нижней панелью, чтобы кнопки не наезжали друг на друга */}
+        <div className="absolute bottom-[4.5rem] right-0 z-10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-0">
           <div className="flex flex-col rounded-xl border border-line bg-surface shadow-card">
             <IconButton label={t.board.zoomIn} onClick={() => rf.zoomIn({ duration: 200 })} className="rounded-xl">
               <PlusIcon />
@@ -408,6 +473,48 @@ function Canvas({ board, initial }: { board: Board; initial: BoardContent }) {
           fresh.current = null;
         }}
       />
+      <CardPicker
+        open={cardPicker}
+        title={t.board.addCardFull}
+        cards={cards ?? []}
+        disabledIds={cardsOnBoard}
+        disabledNote={t.cards.onThisBoard}
+        onClose={() => setCardPicker(false)}
+        onPick={(c) => {
+          setCardPicker(false);
+          placeCard(c);
+        }}
+        onCreateNew={() => {
+          setCardPicker(false);
+          setNewCard(true);
+        }}
+      />
+      <NewCardDialog
+        open={newCard}
+        onClose={() => setNewCard(false)}
+        onCreate={async (type, title) => {
+          const c = await createCard(board.projectId, type, title);
+          setNewCard(false);
+          placeCard(c);
+          setOpenCardId(c.id);
+        }}
+      />
+      <Modal
+        open={!!openCardId}
+        wide
+        title={openCardId && cardsById.get(openCardId) ? t.cards.types[cardsById.get(openCardId)!.type].name : ''}
+        onClose={() => setOpenCardId(null)}
+      >
+        {openCardId && cardsById.get(openCardId) && cards && (
+          <CardEditor
+            card={cardsById.get(openCardId)!}
+            allCards={cards}
+            hideBoardAction
+            onOpenCard={setOpenCardId}
+            onDeleted={() => setOpenCardId(null)}
+          />
+        )}
+      </Modal>
     </BoardCtx.Provider>
   );
 }
