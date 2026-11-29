@@ -37,3 +37,12 @@ export const LogoIcon = (p: P) => (
     <path d="M256 70 L271 113 L314 128 L271 143 L256 186 L241 143 L198 128 L241 113 Z" fill="#d6249f" />
   </svg>
 );
+export const UndoIcon = (p: P) => (<svg {...base(p)}><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>);
+export const RedoIcon = (p: P) => (<svg {...base(p)}><path d="M15 14l5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></svg>);
+export const MinusIcon = (p: P) => (<svg {...base(p)}><path d="M5 12h14" /></svg>);
+export const FitIcon = (p: P) => (<svg {...base(p)}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>);
+export const PaletteIcon = (p: P) => (<svg {...base(p)}><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z" /><circle cx="7.5" cy="11" r="1.2" fill="currentColor" /><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" /><circle cx="15" cy="7.5" r="1.2" fill="currentColor" /></svg>);
+export const ArrowRightIcon = (p: P) => (<svg {...base(p)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);
+export const ChevronDownIcon = (p: P) => (<svg {...base(p)}><path d="M6 9l6 6 6-6" /></svg>);
+export const BoardIcon = (p: P) => (<svg {...base(p)}><rect x="3" y="3" width="18" height="18" rx="3" /><rect x="6.5" y="6.5" width="5" height="4" rx="1" /><rect x="13" y="12.5" width="5" height="4" rx="1" /><path d="M11.5 9.5L13 13" /></svg>);
+export const TagIcon = (p: P) => (<svg {...base(p)}><path d="M3 12V4h8l10 10-8 8L3 12z" /><circle cx="7.5" cy="8" r="1.3" fill="currentColor" /></svg>);

@@ -83,7 +83,7 @@ export function parseBackup(text: string): BackupFile {
     if (isObj(b.tables)) {
       for (const name of PROJECT_TABLES) {
         const rows = b.tables[name];
-        if (Array.isArray(rows)) tables[name] = rows.filter(isObj);
+        if (Array.isArray(rows)) tables[name] = rows.filter((r): r is Record<string, unknown> => isObj(r) && typeof r.id === 'string');
       }
     }
     return { project, tables };

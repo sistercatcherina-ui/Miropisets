@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Project } from './types';
+import type { Board, BoardEdge, BoardNode, Project } from './types';
 
 /**
  * База данных в браузере (IndexedDB).
@@ -14,19 +14,28 @@ import type { Project } from './types';
  */
 export class MiropisetsDB extends Dexie {
   projects!: EntityTable<Project, 'id'>;
+  boards!: EntityTable<Board, 'id'>;
+  boardNodes!: EntityTable<BoardNode, 'id'>;
+  boardEdges!: EntityTable<BoardEdge, 'id'>;
 
   constructor(name = 'miropisets') {
     super(name);
     this.version(1).stores({
       projects: 'id, updatedAt',
     });
+    // Этап 2: доски, записки и стрелки. Старые данные не меняются — только добавляются таблицы.
+    this.version(2).stores({
+      boards: 'id, projectId',
+      boardNodes: 'id, projectId, boardId',
+      boardEdges: 'id, projectId, boardId',
+    });
   }
 }
 
 export const db = new MiropisetsDB();
 
-/** Таблицы с данными проекта (с полем projectId). Пока пусто — появятся на следующих этапах. */
-export const PROJECT_TABLES: readonly string[] = [];
+/** Таблицы с данными проекта (с полем projectId): попадают в резервную копию и удаляются вместе с проектом. */
+export const PROJECT_TABLES: readonly string[] = ['boards', 'boardNodes', 'boardEdges'];
 
 /** Просим браузер не стирать данные при нехватке места (особенно важно на iPad). */
 export async function requestPersistentStorage(): Promise<boolean> {

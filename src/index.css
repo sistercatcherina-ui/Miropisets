@@ -108,3 +108,38 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ===== Доска ===== */
+:root { --edge: #5b7bb0; }
+.dark { --edge: #8fb0e3; }
+
+.board .react-flow {
+  --xy-background-color: var(--bg);
+  --xy-background-pattern-color: var(--border);
+  --xy-attribution-background-color: transparent;
+  overscroll-behavior: none;
+}
+.board .react-flow__attribution a { color: var(--muted); }
+
+/* Записки: без выделения текста и системного меню при долгом нажатии */
+.board .react-flow__node {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.board .react-flow__node textarea { -webkit-user-select: text; user-select: text; }
+
+/* Точки для стрелок: видны у выбранной записки, крупные — под палец */
+.board .note-handle {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.board .react-flow__node.selected .note-handle,
+.board .react-flow__handle.connectingto { opacity: 1; }
+@media (hover: hover) {
+  .board .react-flow__node:hover .note-handle { opacity: 1; }
+}
