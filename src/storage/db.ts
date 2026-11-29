@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Board, BoardEdge, BoardNode, Card, ChatMessage, Project } from './types';
+import type { Board, BoardEdge, BoardNode, Book, BookChunk, Card, ChatMessage, Project } from './types';
 
 /**
  * База данных в браузере (IndexedDB).
@@ -19,6 +19,8 @@ export class MiropisetsDB extends Dexie {
   boardEdges!: EntityTable<BoardEdge, 'id'>;
   cards!: EntityTable<Card, 'id'>;
   chatMessages!: EntityTable<ChatMessage, 'id'>;
+  books!: EntityTable<Book, 'id'>;
+  bookChunks!: EntityTable<BookChunk, 'id'>;
 
   constructor(name = 'miropisets') {
     super(name);
@@ -40,13 +42,26 @@ export class MiropisetsDB extends Dexie {
     this.version(4).stores({
       chatMessages: 'id, projectId, createdAt',
     });
+    // Этап 5: книги и их текст фрагментами.
+    this.version(5).stores({
+      books: 'id, projectId',
+      bookChunks: 'id, projectId, bookId',
+    });
   }
 }
 
 export const db = new MiropisetsDB();
 
 /** Таблицы с данными проекта (с полем projectId): попадают в резервную копию и удаляются вместе с проектом. */
-export const PROJECT_TABLES: readonly string[] = ['boards', 'boardNodes', 'boardEdges', 'cards', 'chatMessages'];
+export const PROJECT_TABLES: readonly string[] = [
+  'boards',
+  'boardNodes',
+  'boardEdges',
+  'cards',
+  'chatMessages',
+  'books',
+  'bookChunks',
+];
 
 /** Просим браузер не стирать данные при нехватке места (особенно важно на iPad). */
 export async function requestPersistentStorage(): Promise<boolean> {

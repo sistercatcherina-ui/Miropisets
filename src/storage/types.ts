@@ -91,3 +91,65 @@ export interface ChatMessage {
   content: string;
   createdAt: number;
 }
+
+/** Что ИИ нашёл в книге. «fact» — важный факт или цитата. */
+export type BookEntityType = 'character' | 'place' | 'event' | 'rule' | 'faction' | 'fact';
+export const BOOK_ENTITY_TYPES: BookEntityType[] = ['character', 'place', 'event', 'rule', 'faction', 'fact'];
+
+export interface BookEntity {
+  id: string;
+  type: BookEntityType;
+  name: string;
+  /** Другие имена того же героя/места: «Мира», «Мирка», «дочь смотрителя». */
+  aliases: string[];
+  description: string;
+  /** Номера глав (с 1), где встречается. */
+  chapters: number[];
+  /** Карточка, созданная из этой находки. */
+  cardId?: string;
+}
+
+export interface BookRelation {
+  a: string; // id находки
+  b: string;
+  label: string;
+}
+
+/** Сырые находки одной части книги — сохраняются по ходу разбора, чтобы его можно было продолжить. */
+export interface BookPartResult {
+  entities: { type: BookEntityType; name: string; aliases: string[]; description: string; chapters: number[] }[];
+  relations: { a: string; b: string; label: string }[];
+}
+
+export interface BookAnalysis {
+  entities: BookEntity[];
+  relations: BookRelation[];
+  finishedAt: number;
+  model: string;
+}
+
+/** Загруженная книга. Сам текст хранится фрагментами в таблице bookChunks. */
+export interface Book {
+  id: string;
+  projectId: string;
+  title: string;
+  author: string;
+  chapters: { title: string; chars: number }[];
+  chars: number;
+  createdAt: number;
+  updatedAt: number;
+  analysis: BookAnalysis | null;
+  /** Незаконченный разбор: результаты готовых частей. */
+  progress: { parts: (BookPartResult | null)[] } | null;
+}
+
+/** Фрагмент текста книги (~1500 знаков) с номером главы — для чтения, поиска и ответов на вопросы. */
+export interface BookChunk {
+  id: string;
+  projectId: string;
+  bookId: string;
+  index: number;
+  /** Номер главы с 1. */
+  chapter: number;
+  text: string;
+}
