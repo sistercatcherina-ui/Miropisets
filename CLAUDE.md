@@ -34,7 +34,19 @@ IndexedDB через Dexie 4 (`dexie-react-hooks`), маршруты — `HashRo
   Удаление карточки убирает её с досок и ссылки на неё (`deleteCard`).
 - `src/storage/demo.ts` — «Демо-мир» (Архипелаг Лунных Маяков). Создаётся сам при первом запуске, если проектов нет
   (флаг `miropisets.demoCreated` в localStorage), и по кнопке на главной.
-- `src/ai/` — (этап 4) общий слой ИИ с адаптерами Claude и DeepSeek.
+- `src/ai/` — слой ИИ. Компоненты зовут только `features.ts` (через динамический import) и `ui/*`.
+  - `adapters/claude.ts` — официальный `@anthropic-ai/sdk` в браузере (`dangerouslyAllowBrowser`; SDK 1.x шлёт ключ
+    заголовком `Authorization: Bearer`). Модель по умолчанию `claude-opus-5-5`, effort `medium`, серверная подстраховка
+    `fallbacks: 'default'` (beta `server-side-fallback-2026-07-01`) для Opus/Sonnet 5.5, проверка `stop_reason: 'refusal'`.
+    JSON — `beta.messages.parse` + `betaZodOutputFormat` (zod). Чат — `beta.messages.stream` + `cache_control`.
+  - `adapters/deepseek.ts` — fetch `https://api.deepseek.com/chat/completions`, `deepseek-chat`/`deepseek-reasoner`,
+    JSON через `response_format: json_object` + пример формата в промпте + проверка zod (1 повтор).
+    Документацию DeepSeek сверить не удалось (сайт недоступен из облачной среды) — название модели можно вписать вручную.
+  - `settings.ts` — ключи и модели в localStorage `miropisets.ai` (только устройство, НЕ в бэкап).
+  - `context.ts` — сводка проекта для ИИ с метками карточек [К1]…; `renameRefs` заменяет метки на имена в ответах.
+  - `features.ts` — промпты (по-русски): findMissing, findContradictions, suggestField, chatReply, fillScheme.
+  - БД версии 4: `chatMessages` (переписка с ИИ-редактором, входит в бэкап).
+  - Проверка без ключа: Playwright `context.route` подменяет api.anthropic.com / api.deepseek.com (SSE и JSON).
 - `src/components/` — общие элементы (кнопки ≥48px, Modal на `<dialog>`, Menu, Toast, ThemeToggle).
 - `src/pages/` — экраны.
 - Цвета — переменные в `src/index.css` (синие оттенки + фуксия-акцент точечно), тёмная тема — класс `.dark` на `<html>`.
@@ -54,7 +66,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) публикует на GitHub P
       экспорт/импорт .json, светлая/тёмная тема, PWA, автопубликация на GitHub Pages.
 - [x] 2. Доска с записками (React Flow): стикеры, перетаскивание пальцем, стрелки с подписью, цвета, несколько досок, отмена.
 - [x] 3. Карточки: шаблоны, поиск, фильтр, ссылки, свои поля, карточка на доске, «Демо-мир».
-- [ ] 4. ИИ-помощник (Claude + DeepSeek через адаптеры): ключ в настройках, «Чего не хватает?», противоречия, варианты, чат, советник по сюжету.
+- [x] 4. ИИ-помощник (Claude + DeepSeek через адаптеры): ключ в настройках, «Чего не хватает?», противоречия, варианты, чат, советник по сюжету.
 - [ ] 5. База знаний из книг: .txt/.docx/.epub/.pdf, разбор по частям, выбор галочками, вопросы, аналитика.
 - [ ] 6. Публикация и инструкция по установке иконки на планшет.
 

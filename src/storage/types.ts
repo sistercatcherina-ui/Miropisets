@@ -82,3 +82,12 @@ export interface Card {
   createdAt: number;
   updatedAt: number;
 }
+
+/** Реплика в переписке с ИИ-редактором (хранится в проекте). */
+export interface ChatMessage {
+  id: string;
+  projectId: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: number;
+}

@@ -8,6 +8,7 @@ import { loadBoardContent, useBoards, type BoardContent } from '../storage/board
 import { useProject } from '../storage/projects';
 import { t } from '../i18n';
 import { useBoardActions } from './useBoardActions';
+import { ChatButton, ChatPanel } from '../ai/ui/ChatPanel';
 
 export function BoardPage() {
   const { id, boardId } = useParams();
@@ -15,6 +16,7 @@ export function BoardPage() {
   const boards = useBoards(id);
   const navigate = useNavigate();
   const board = boards?.find((b) => b.id === boardId);
+  const [chat, setChat] = useState(false);
   const [content, setContent] = useState<{ boardId: string; data: BoardContent } | null>(null);
   const { menuItems, dialogs, askCreate } = useBoardActions(id!, {
     onDeleted: () => navigate(`/project/${id}`),
@@ -42,7 +44,7 @@ export function BoardPage() {
     <Link
       to={`/project/${id}`}
       aria-label={t.boards.toProject}
-      className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-ink hover:bg-surface-2"
+      className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-2 text-ink hover:bg-surface-2 sm:px-3"
     >
       <ArrowLeftIcon />
       <span className="hidden max-w-48 truncate md:inline">{project?.name || t.boards.toProject}</span>
@@ -53,7 +55,7 @@ export function BoardPage() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <AppHeader>
+      <AppHeader actions={id ? <ChatButton onClick={() => setChat(true)} /> : undefined}>
         {back}
         {board && boards && (
           <>
@@ -62,8 +64,8 @@ export function BoardPage() {
               align="left"
               trigger={
                 <>
-                  <BoardIcon className="shrink-0 text-muted" />
-                  <span className="truncate font-serif text-lg font-semibold text-heading">{board.name}</span>
+                  <BoardIcon className="hidden shrink-0 text-muted sm:block" />
+                  <span className="truncate font-serif text-base font-semibold text-heading sm:text-lg">{board.name}</span>
                   <ChevronDownIcon className="shrink-0 text-muted" width={20} height={20} />
                 </>
               }
@@ -89,6 +91,7 @@ export function BoardPage() {
         )}
       </main>
       {dialogs}
+      {id && <ChatPanel open={chat} projectId={id} onClose={() => setChat(false)} />}
     </div>
   );
 }
