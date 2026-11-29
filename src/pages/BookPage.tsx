@@ -10,7 +10,7 @@ import { AnalysisTab } from '../books/ui/AnalysisTab';
 import { AnalyticsTab } from '../books/ui/AnalyticsTab';
 import { QaTab } from '../books/ui/QaTab';
 import { TextTab } from '../books/ui/TextTab';
-import { deleteBook, getBookChunk, updateBook, useBook } from '../storage/books';
+import { deleteBook, getBookChunk, loadBookChunks, updateBook, useBook, useBookChunks } from '../storage/books';
 import { useProject } from '../storage/projects';
 import { t } from '../i18n';
 
@@ -28,6 +28,7 @@ export function BookPage() {
   const tab = (TABS as string[]).includes(params.get('tab') ?? '') ? (params.get('tab') as Tab) : 'analysis';
   const chapter = params.get('chapter') ? Number(params.get('chapter')) : null;
   const highlight = params.get('chunk');
+  const chunks = useBookChunks(tab === 'text' ? bookId : undefined);
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -88,7 +89,17 @@ export function BookPage() {
                 {tab === 'analysis' && <AnalysisTab book={book} />}
                 {tab === 'questions' && (
                   <QaTab
-                    book={book}
+                    source={{
+                      title: book.title,
+                      chapters: book.chapters,
+                      loadChunks: () => loadBookChunks(book.id),
+                      entities: book.analysis?.entities ?? [],
+                      summary: (book.analysis?.entities ?? [])
+                        .filter((e) => e.type !== 'fact')
+                        .slice(0, 60)
+                        .map((e) => `${t.books.entityTypes[e.type]}: ${e.name}${e.aliases.length ? ` (${e.aliases.join(', ')})` : ''} — ${e.description.slice(0, 140)}; гл. ${e.chapters.join(', ')}`)
+                        .join('\n'),
+                    }}
                     onOpenChunk={async (chunkId) => {
                       const c = await getBookChunk(chunkId);
                       if (c) go({ tab: 'text', chapter: String(c.chapter), chunk: chunkId });
@@ -99,6 +110,7 @@ export function BookPage() {
                 {tab === 'text' && (
                   <TextTab
                     book={book}
+                    chunks={chunks}
                     chapter={chapter}
                     highlight={highlight}
                     onOpenChapter={(n) => go(n ? { tab: 'text', chapter: String(n) } : { tab: 'text' })}

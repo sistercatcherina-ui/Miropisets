@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '../../components/Button';
 import { ArrowLeftIcon } from '../../components/Icons';
-import { useBookChunks } from '../../storage/books';
-import type { Book } from '../../storage/types';
+import type { TextChunk } from '../../storage/types';
 import { t } from '../../i18n';
 
 interface Props {
-  book: Book;
+  book: { chapters: { title: string; chars: number }[] };
+  chunks: TextChunk[] | undefined;
   /** Открытая глава (с 1) или null — список глав. */
   chapter: number | null;
   /** Фрагмент, который надо показать и подсветить (переход из ответа на вопрос). */
@@ -15,8 +15,7 @@ interface Props {
 }
 
 /** Вкладка «Текст»: список глав и чтение главы. */
-export function TextTab({ book, chapter, highlight, onOpenChapter }: Props) {
-  const chunks = useBookChunks(book.id);
+export function TextTab({ book, chunks, chapter, highlight, onOpenChapter }: Props) {
   const target = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

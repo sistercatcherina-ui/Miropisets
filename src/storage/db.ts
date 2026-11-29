@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Board, BoardEdge, BoardNode, Book, BookChunk, Card, ChatMessage, Project } from './types';
+import type { Board, BoardEdge, BoardNode, Book, BookChunk, Card, ChatMessage, Guide, GuideChunk, Project } from './types';
 
 /**
  * База данных в браузере (IndexedDB).
@@ -21,6 +21,8 @@ export class MiropisetsDB extends Dexie {
   chatMessages!: EntityTable<ChatMessage, 'id'>;
   books!: EntityTable<Book, 'id'>;
   bookChunks!: EntityTable<BookChunk, 'id'>;
+  guides!: EntityTable<Guide, 'id'>;
+  guideChunks!: EntityTable<GuideChunk, 'id'>;
 
   constructor(name = 'miropisets') {
     super(name);
@@ -46,6 +48,11 @@ export class MiropisetsDB extends Dexie {
     this.version(5).stores({
       books: 'id, projectId',
       bookChunks: 'id, projectId, bookId',
+    });
+    // Учебники по мастерству — общие для всех проектов (не входят в PROJECT_TABLES).
+    this.version(6).stores({
+      guides: 'id',
+      guideChunks: 'id, guideId',
     });
   }
 }

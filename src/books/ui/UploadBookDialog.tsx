@@ -8,12 +8,14 @@ import { t } from '../../i18n';
 
 interface Props {
   open: boolean;
+  /** Заголовок окна (по умолчанию «Загрузить книгу»). */
+  title?: string;
   onSave: (book: ParsedBook) => void | Promise<void>;
   onClose: () => void;
 }
 
 /** Загрузка книги: файл или вставленный текст → проверка глав → сохранение. */
-export function UploadBookDialog({ open, onSave, onClose }: Props) {
+export function UploadBookDialog({ open, title: dialogTitle, onSave, onClose }: Props) {
   const [mode, setMode] = useState<'file' | 'text'>('file');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -60,7 +62,7 @@ export function UploadBookDialog({ open, onSave, onClose }: Props) {
   };
 
   return (
-    <Modal open={open} title={t.books.uploadTitle} onClose={onClose} wide>
+    <Modal open={open} title={dialogTitle ?? t.books.uploadTitle} onClose={onClose} wide>
       {!parsed ? (
         <>
           <div role="radiogroup" aria-label={t.books.uploadTitle} className="flex gap-2">

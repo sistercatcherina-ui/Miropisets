@@ -4,8 +4,7 @@ import { SparkleIcon } from '../../components/Icons';
 import { AiErrorView, AiLoading } from '../../ai/ui/AiStatus';
 import { useAiRun } from '../../ai/ui/useAiRun';
 import type { BookAnswer } from '../../ai/books';
-import { loadBookChunks } from '../../storage/books';
-import type { Book } from '../../storage/types';
+import type { BookEntity, TextChunk } from '../../storage/types';
 import { searchChunks } from '../mentions';
 import { t } from '../../i18n';
 
@@ -14,8 +13,21 @@ interface QA {
   answer: BookAnswer;
 }
 
+/** Откуда берём текст: книга проекта или учебник. */
+export interface QaSource {
+  title: string;
+  chapters: { title: string }[];
+  loadChunks: () => Promise<TextChunk[]>;
+  entities?: BookEntity[];
+  /** Короткая сводка (разбор книги или конспект учебника) — помогает ИИ понять общий контекст. */
+  summary?: string;
+  examples?: readonly string[];
+  placeholder?: string;
+}
+
 /** Вкладка «Вопросы»: поиск подходящих мест в тексте → ответ ИИ со ссылками на главы. */
-export function QaTab({ book, onOpenChunk }: { book: Book; onOpenChunk: (chunkId: string) => void }) {
+export function QaTab({ source, onOpenChunk }: { source: QaSource; onOpenChunk: (chunkId: string) => void }) {
+  const book = source;
   const [q, setQ] = useState('');
   const [history, setHistory] = useState<QA[]>([]);
   const { state, run, cancel } = useAiRun<QA>();
@@ -24,14 +36,9 @@ export function QaTab({ book, onOpenChunk }: { book: Book; onOpenChunk: (chunkId
     const text = question.trim();
     if (!text) return;
     void run(async (signal) => {
-      const chunks = await loadBookChunks(book.id);
-      const entities = book.analysis?.entities ?? [];
-      const found = searchChunks(text, chunks, entities);
-      const summary = entities
-        .filter((e) => e.type !== 'fact')
-        .slice(0, 60)
-        .map((e) => `${t.books.entityTypes[e.type]}: ${e.name}${e.aliases.length ? ` (${e.aliases.join(', ')})` : ''} — ${e.description.slice(0, 140)}; гл. ${e.chapters.join(', ')}`)
-        .join('\n');
+      const chunks = await source.loadChunks();
+      const found = searchChunks(text, chunks, source.entities ?? []);
+      const summary = source.summary ?? '';
       const { askBook } = await import('../../ai/books');
       const answer = await askBook(book.title, book.chapters.map((c) => c.title), text, found, summary, signal);
       return { question: text, answer };
@@ -55,9 +62,9 @@ export function QaTab({ book, onOpenChunk }: { book: Book; onOpenChunk: (chunkId
         }}
       >
         <input
-          aria-label={t.books.askPlaceholder}
+          aria-label={source.placeholder ?? t.books.askPlaceholder}
           value={q}
-          placeholder={t.books.askPlaceholder}
+          placeholder={source.placeholder ?? t.books.askPlaceholder}
           onChange={(e) => setQ(e.target.value)}
           className="min-h-12 flex-1 rounded-xl border border-line bg-surface px-4 text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
         />
@@ -67,7 +74,7 @@ export function QaTab({ book, onOpenChunk }: { book: Book; onOpenChunk: (chunkId
       </form>
       {history.length === 0 && state.status !== 'loading' && (
         <div className="flex flex-wrap gap-2">
-          {t.books.askExamples.map((ex) => (
+          {(source.examples ?? t.books.askExamples).map((ex) => (
             <button
               key={ex}
               type="button"

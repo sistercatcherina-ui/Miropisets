@@ -79,6 +79,13 @@ GitHub Actions (`.github/workflows/deploy.yml`) публикует на GitHub P
 - [x] 6. Публикация и инструкция по установке иконки на планшет (страница `/install`, подсказка на главной,
       кнопка «Установить» по `beforeinstallprompt` в Chrome/Edge — `src/pwa/install.ts`).
 
+## После основных этапов
+- [x] Учебники по мастерству (общие для всех проектов): `/library`, `/library/:guideId`. БД версии 6: `guides`
+  (enabled, summary.principles, progress), `guideChunks` — НЕ в PROJECT_TABLES и не в бэкапе проектов.
+  `books/summarizeGuide.ts` — конспект по частям; `ai/guides.ts` — `guideContext(тема)`: правила из конспектов +
+  отрывки (поиск по словам) для включённых учебников. Подмешивается в findMissing, suggestField, fillScheme и в чат
+  (к последнему вопросу, не в system — чтобы не ломать кэш). Вкладки `QaTab`/`TextTab` общие для книг и учебников.
+
 ## Важное про iOS
 Приложение с иконки на iPad/iPhone хранит IndexedDB и localStorage ОТДЕЛЬНО от Safari — перенос только через файл копии
 (об этом сказано в инструкции `/install`).

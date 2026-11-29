@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { getAdapter } from './index';
-import type { BookChunk, BookEntity, BookEntityType, BookPartResult } from '../storage/types';
+import type { BookEntity, BookEntityType, BookPartResult, TextChunk } from '../storage/types';
 
 /**
  * ИИ и книги: разбор части текста, объединение дублей (один герой под разными именами),
@@ -118,7 +118,7 @@ const AnswerSchema = z.object({
 
 export interface BookAnswer {
   answer: string;
-  citations: { chunk: BookChunk; quote: string }[];
+  citations: { chunk: TextChunk; quote: string }[];
 }
 
 /** Ответ на вопрос по книге по найденным фрагментам, со ссылками на места в тексте. */
@@ -126,7 +126,7 @@ export async function askBook(
   bookTitle: string,
   chapterTitles: string[],
   question: string,
-  fragments: BookChunk[],
+  fragments: TextChunk[],
   summary: string,
   signal?: AbortSignal,
 ): Promise<BookAnswer> {

@@ -153,3 +153,49 @@ export interface BookChunk {
   chapter: number;
   text: string;
 }
+
+/** Правило или приём из учебника по мастерству (конспект ИИ). */
+export interface GuidePrinciple {
+  id: string;
+  title: string;
+  text: string;
+  chapters: number[];
+}
+
+export interface GuidePartResult {
+  principles: { title: string; text: string; chapters: number[] }[];
+}
+
+/**
+ * Учебник по сценарному/писательскому мастерству. Общий для всех проектов:
+ * ИИ опирается на него в советах. Текст хранится фрагментами в guideChunks.
+ */
+export interface Guide {
+  id: string;
+  title: string;
+  author: string;
+  chapters: { title: string; chars: number }[];
+  chars: number;
+  createdAt: number;
+  updatedAt: number;
+  /** Использовать ли учебник в советах ИИ. */
+  enabled: boolean;
+  summary: { principles: GuidePrinciple[]; finishedAt: number; model: string } | null;
+  progress: { parts: (GuidePartResult | null)[] } | null;
+}
+
+export interface GuideChunk {
+  id: string;
+  guideId: string;
+  index: number;
+  chapter: number;
+  text: string;
+}
+
+/** Общее у фрагментов книг и учебников — для поиска и чтения. */
+export interface TextChunk {
+  id: string;
+  index: number;
+  chapter: number;
+  text: string;
+}
