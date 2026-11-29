@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Board, BoardEdge, BoardNode, Card, Project } from './types';
+import type { Board, BoardEdge, BoardNode, Card, ChatMessage, Project } from './types';
 
 /**
  * База данных в браузере (IndexedDB).
@@ -18,6 +18,7 @@ export class MiropisetsDB extends Dexie {
   boardNodes!: EntityTable<BoardNode, 'id'>;
   boardEdges!: EntityTable<BoardEdge, 'id'>;
   cards!: EntityTable<Card, 'id'>;
+  chatMessages!: EntityTable<ChatMessage, 'id'>;
 
   constructor(name = 'miropisets') {
     super(name);
@@ -35,13 +36,17 @@ export class MiropisetsDB extends Dexie {
       cards: 'id, projectId, type',
       boardNodes: 'id, projectId, boardId, cardId',
     });
+    // Этап 4: переписка с ИИ-редактором.
+    this.version(4).stores({
+      chatMessages: 'id, projectId, createdAt',
+    });
   }
 }
 
 export const db = new MiropisetsDB();
 
 /** Таблицы с данными проекта (с полем projectId): попадают в резервную копию и удаляются вместе с проектом. */
-export const PROJECT_TABLES: readonly string[] = ['boards', 'boardNodes', 'boardEdges', 'cards'];
+export const PROJECT_TABLES: readonly string[] = ['boards', 'boardNodes', 'boardEdges', 'cards', 'chatMessages'];
 
 /** Просим браузер не стирать данные при нехватке места (особенно важно на iPad). */
 export async function requestPersistentStorage(): Promise<boolean> {

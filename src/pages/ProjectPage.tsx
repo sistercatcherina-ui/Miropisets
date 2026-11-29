@@ -12,6 +12,9 @@ import { formatDate, t } from '../i18n';
 import { useProjectActions } from './useProjectActions';
 import { BoardsSection } from './BoardsSection';
 import { CardsSection } from './CardsSection';
+import { AiSection } from './AiSection';
+import { SettingsLink } from '../components/SettingsLink';
+import { ChatButton, ChatPanel } from '../ai/ui/ChatPanel';
 
 type Draft = Pick<Project, 'id' | 'name' | 'kind' | 'description'>;
 
@@ -21,6 +24,7 @@ export function ProjectPage() {
   const navigate = useNavigate();
   const { menuItems, dialogs } = useProjectActions(() => navigate('/'));
 
+  const [chat, setChat] = useState(false);
   const [stored, setDraft] = useState<Draft | null>(null);
   const draft = stored?.id === id ? stored : null;
   const { schedule, flush, status } = useAutosave<Draft>(({ id: pid, ...patch }) => updateProject(pid, patch));
@@ -62,7 +66,16 @@ export function ProjectPage() {
 
   return (
     <>
-      <AppHeader>{back}</AppHeader>
+      <AppHeader
+        actions={
+          <>
+            <ChatButton onClick={() => setChat(true)} />
+            <SettingsLink />
+          </>
+        }
+      >
+        {back}
+      </AppHeader>
       <main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6">
         <div className="flex items-start gap-2">
           <TitleInput
@@ -98,6 +111,8 @@ export function ProjectPage() {
 
         <CardsSection projectId={project.id} />
 
+        <AiSection projectId={project.id} onOpenChat={() => setChat(true)} />
+
         <section className="px-2">
           <h2 className="text-xl font-semibold">{t.project.comingSoon}</h2>
           <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -115,6 +130,7 @@ export function ProjectPage() {
         </p>
       </main>
       {dialogs}
+      <ChatPanel open={chat} projectId={project.id} onClose={() => setChat(false)} />
     </>
   );
 }

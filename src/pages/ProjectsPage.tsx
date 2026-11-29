@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
+import { SettingsLink } from '../components/SettingsLink';
 import { Button } from '../components/Button';
 import { LogoIcon, PlusIcon } from '../components/Icons';
 import { Menu } from '../components/Menu';
@@ -37,7 +38,7 @@ export function ProjectsPage() {
 
   return (
     <>
-      <AppHeader>
+      <AppHeader actions={<SettingsLink />}>
         <LogoIcon className="shrink-0" />
         <div className="min-w-0">
           <div className="font-serif text-xl font-semibold leading-tight text-heading">{t.appName}</div>

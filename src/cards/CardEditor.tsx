@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { AutoTextArea, TextInput, TitleInput } from '../components/Field';
-import { BoardIcon, CheckIcon, CloseIcon, PencilIcon, PlusIcon, TrashIcon } from '../components/Icons';
+import { BoardIcon, CheckIcon, CloseIcon, PencilIcon, PlusIcon, SparkleIcon, TrashIcon } from '../components/Icons';
 import { Menu } from '../components/Menu';
 import { Modal } from '../components/Modal';
 import { NameDialog } from '../components/NameDialog';
@@ -16,6 +16,8 @@ import { useAutosave } from '../storage/useAutosave';
 import { CardPicker } from './CardPicker';
 import { CardTypeBadge, CardTypeIcon, cardTitle } from './cardStyle';
 import { TEMPLATES } from './templates';
+import { FindingsDialog } from '../ai/ui/FindingsDialog';
+import { SuggestDialog, type SuggestField } from '../ai/ui/SuggestDialog';
 import { t } from '../i18n';
 
 type Draft = Pick<Card, 'id' | 'title' | 'values' | 'customFields' | 'links'>;
@@ -51,6 +53,8 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
   const [linkPicker, setLinkPicker] = useState(false);
   const [linkLabelFor, setLinkLabelFor] = useState<{ targetId: string; linkId?: string; initial: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const [suggest, setSuggest] = useState<(SuggestField & { custom?: boolean }) | null>(null);
   const [boardChooser, setBoardChooser] = useState(false);
   const boards = useBoards(card.projectId);
   const onBoards = useCardBoards(card.id);
@@ -103,6 +107,9 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
           onBlur={() => void flush()}
           className="text-3xl"
         />
+        <Button variant="ai" icon={<SparkleIcon />} onClick={() => setMissing(true)} className="self-start">
+          {t.ai.missing}
+        </Button>
       </div>
 
       {/* Поля шаблона */}
@@ -113,9 +120,12 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
           const inputId = `field-${card.id}-${f.key}`;
           return (
             <div key={f.key} className="flex flex-col gap-1">
-              <label htmlFor={inputId} className="font-medium text-heading">
-                {meta.label}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor={inputId} className="font-medium text-heading">
+                  {meta.label}
+                </label>
+                <SuggestBtn onClick={() => setSuggest({ key: f.key, label: meta.label, hint: meta.hint, short: f.short })} />
+              </div>
               <span className="text-sm text-muted">{meta.hint}</span>
               {f.short ? (
                 <TextInput id={inputId} value={value} onChange={(e) => setValue(f.key, e.target.value)} onBlur={() => void flush()} />
@@ -152,6 +162,8 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
                 <label htmlFor={inputId} className="font-medium text-heading">
                   {f.label}
                 </label>
+                <span className="flex-1" />
+                <SuggestBtn onClick={() => setSuggest({ key: f.id, label: f.label, hint: '', custom: true })} />
                 <Menu
                   label={t.cards.fieldActions}
                   items={[
@@ -351,6 +363,40 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
           <p className="text-muted">{t.cards.noBoards}</p>
         )}
       </Modal>
+      <FindingsDialog
+        open={missing}
+        kind="missing"
+        projectId={card.projectId}
+        card={card}
+        allCards={allCards}
+        onOpenCard={(id) => {
+          setMissing(false);
+          if (id !== card.id) onOpenCard(id);
+        }}
+        onClose={() => setMissing(false)}
+      />
+      <SuggestDialog
+        open={!!suggest}
+        projectId={card.projectId}
+        card={{ ...card, ...draft }}
+        field={suggest}
+        current={
+          suggest
+            ? suggest.custom
+              ? draft.customFields.find((x) => x.id === suggest.key)?.value ?? ''
+              : draft.values[suggest.key] ?? ''
+            : ''
+        }
+        onClose={() => setSuggest(null)}
+        onApply={(value) => {
+          const s = suggest;
+          setSuggest(null);
+          if (!s) return;
+          if (s.custom) change({ customFields: draft.customFields.map((x) => (x.id === s.key ? { ...x, value } : x)) });
+          else setValue(s.key, value);
+          toast(t.ai.inserted);
+        }}
+      />
       <ConfirmDialog
         open={deleting}
         title={t.cards.deleteTitle}
@@ -365,5 +411,21 @@ export function CardEditor({ card, allCards, onOpenCard, onDeleted, hideBoardAct
         }}
       />
     </div>
+  );
+}
+
+/** Маленькая кнопка ✨ «Предложи варианты» рядом с полем. */
+function SuggestBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t.ai.suggest}
+      title={t.ai.suggest}
+      className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm text-accent-text hover:bg-accent-soft"
+    >
+      <SparkleIcon width={18} height={18} />
+      <span className="hidden sm:inline">{t.ai.suggest}</span>
+    </button>
   );
 }

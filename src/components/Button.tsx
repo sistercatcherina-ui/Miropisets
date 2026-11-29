@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'accent' | 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'accent' | 'primary' | 'secondary' | 'ghost' | 'danger' | 'ai';
 
 const styles: Record<Variant, string> = {
   // фуксия — только для главного действия на экране
@@ -9,6 +9,8 @@ const styles: Record<Variant, string> = {
   secondary: 'bg-surface text-ink border border-line hover:bg-surface-2',
   ghost: 'bg-transparent text-ink hover:bg-surface-2',
   danger: 'bg-danger text-white hover:brightness-110 shadow-sm',
+  // кнопки ИИ — фуксия контуром, чтобы не спорить с главной кнопкой экрана
+  ai: 'bg-accent-soft text-accent-text border border-accent/50 hover:bg-accent hover:text-white',
 };
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

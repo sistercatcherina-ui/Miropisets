@@ -4,6 +4,8 @@ import { ArrowLeftIcon } from '../components/Icons';
 import { CardEditor } from '../cards/CardEditor';
 import { useCard, useCards } from '../storage/cards';
 import { t } from '../i18n';
+import { useState } from 'react';
+import { ChatButton, ChatPanel } from '../ai/ui/ChatPanel';
 
 /** Карточка на отдельной странице. */
 export function CardPage() {
@@ -11,10 +13,11 @@ export function CardPage() {
   const card = useCard(cardId);
   const cards = useCards(id);
   const navigate = useNavigate();
+  const [chat, setChat] = useState(false);
 
   return (
     <>
-      <AppHeader>
+      <AppHeader actions={id ? <ChatButton onClick={() => setChat(true)} /> : undefined}>
         <Link
           to={`/project/${id}/cards`}
           className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 text-ink hover:bg-surface-2"
@@ -39,6 +42,7 @@ export function CardPage() {
           )
         )}
       </main>
+      {id && <ChatPanel open={chat} projectId={id} onClose={() => setChat(false)} />}
     </>
   );
 }
