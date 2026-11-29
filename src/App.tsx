@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/Toast';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectPage } from './pages/ProjectPage';
+import { BoardPage } from './pages/BoardPage';
 import { PwaWatcher } from './PwaWatcher';
 
 // HashRouter: адреса вида …/Miropisets/#/project/123 — так страницы
@@ -13,6 +14,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<ProjectsPage />} />
           <Route path="/project/:id" element={<ProjectPage />} />
+          <Route path="/project/:id/board/:boardId" element={<BoardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

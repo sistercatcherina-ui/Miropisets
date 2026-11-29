@@ -10,6 +10,7 @@ import type { Project } from '../storage/types';
 import { useAutosave, type SaveStatus } from '../storage/useAutosave';
 import { formatDate, t } from '../i18n';
 import { useProjectActions } from './useProjectActions';
+import { BoardsSection } from './BoardsSection';
 
 type Draft = Pick<Project, 'id' | 'name' | 'kind' | 'description'>;
 
@@ -91,6 +92,8 @@ export function ProjectPage() {
           />
           <span className="text-sm text-muted">{t.projects.descriptionHint}</span>
         </label>
+
+        <BoardsSection projectId={project.id} />
 
         <section className="px-2">
           <h2 className="text-xl font-semibold">{t.project.comingSoon}</h2>

@@ -12,7 +12,7 @@ const options: { value: ThemeChoice; label: string; icon: JSX.Element }[] = [
 export function ThemeToggle() {
   const [choice, setChoice] = useTheme();
   return (
-    <div role="radiogroup" aria-label={t.theme.label} className="flex rounded-full border border-line bg-surface p-0.5">
+    <div role="radiogroup" aria-label={t.theme.label} className="flex shrink-0 rounded-full border border-line bg-surface p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -21,9 +21,15 @@ export function ThemeToggle() {
           aria-checked={choice === o.value}
           aria-label={o.label}
           title={o.label}
-          onClick={() => setChoice(o.value)}
-          className={`inline-flex size-11 items-center justify-center rounded-full transition-colors ${
-            choice === o.value ? 'bg-primary text-white' : 'text-muted hover:text-ink'
+          onClick={() => {
+            // На узком экране видна только текущая тема — нажатие переключает на следующую.
+            if (choice === o.value && window.matchMedia('(max-width: 639px)').matches) {
+              const i = options.findIndex((x) => x.value === choice);
+              setChoice(options[(i + 1) % options.length].value);
+            } else setChoice(o.value);
+          }}
+          className={`size-11 items-center justify-center rounded-full transition-colors ${
+            choice === o.value ? 'inline-flex bg-primary text-white' : 'hidden text-muted hover:text-ink sm:inline-flex'
           }`}
         >
           {o.icon}
