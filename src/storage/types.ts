@@ -27,16 +27,18 @@ export interface Board {
 export type NoteColor = 'sky' | 'blue' | 'azure' | 'lilac' | 'pink' | 'fuchsia';
 export const NOTE_COLORS: NoteColor[] = ['sky', 'blue', 'azure', 'lilac', 'pink', 'fuchsia'];
 
-/** Предмет на доске. Сейчас только записка; на этапе 3 появится карточка (type: 'card'). */
+/** Предмет на доске: записка (type: 'note') или карточка из проекта (type: 'card', cardId). */
 export interface BoardNode {
   id: string;
   projectId: string;
   boardId: string;
-  type: 'note';
+  type: 'note' | 'card';
   x: number;
   y: number;
   text: string;
   color: NoteColor;
+  /** Для type: 'card' — какая карточка лежит на доске. */
+  cardId?: string;
 }
 
 /** Стрелка-связь между предметами на доске. */
@@ -47,4 +49,36 @@ export interface BoardEdge {
   source: string;
   target: string;
   label: string;
+}
+
+export type CardType = 'character' | 'place' | 'event' | 'rule' | 'faction' | 'note';
+export const CARD_TYPES: CardType[] = ['character', 'place', 'event', 'rule', 'faction', 'note'];
+
+/** Поле, которое пользователь добавил сам. */
+export interface CustomField {
+  id: string;
+  label: string;
+  value: string;
+}
+
+/** Ссылка из одной карточки на другую, с подписью («сестра», «живёт в»…). */
+export interface CardLink {
+  id: string;
+  targetId: string;
+  label: string;
+}
+
+/** Карточка персонажа, места, события, правила мира, фракции или свободная заметка. */
+export interface Card {
+  id: string;
+  projectId: string;
+  type: CardType;
+  /** Имя персонажа или название. */
+  title: string;
+  /** Значения полей шаблона: ключ поля → текст. */
+  values: Record<string, string>;
+  customFields: CustomField[];
+  links: CardLink[];
+  createdAt: number;
+  updatedAt: number;
 }

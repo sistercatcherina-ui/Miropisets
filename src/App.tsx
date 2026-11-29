@@ -3,6 +3,8 @@ import { ToastProvider } from './components/Toast';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectPage } from './pages/ProjectPage';
 import { BoardPage } from './pages/BoardPage';
+import { CardsPage } from './pages/CardsPage';
+import { CardPage } from './pages/CardPage';
 import { PwaWatcher } from './PwaWatcher';
 
 // HashRouter: адреса вида …/Miropisets/#/project/123 — так страницы
@@ -15,6 +17,8 @@ export function App() {
           <Route path="/" element={<ProjectsPage />} />
           <Route path="/project/:id" element={<ProjectPage />} />
           <Route path="/project/:id/board/:boardId" element={<BoardPage />} />
+          <Route path="/project/:id/cards" element={<CardsPage />} />
+          <Route path="/project/:id/card/:cardId" element={<CardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

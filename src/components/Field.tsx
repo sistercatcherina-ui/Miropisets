@@ -29,3 +29,46 @@ export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${inputCls} min-h-12 ${props.className ?? ''}`} />;
 }
+
+/** Многострочное поле, которое само растёт по мере ввода текста. */
+export function AutoTextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const fit = (el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  };
+  return (
+    <textarea
+      rows={2}
+      {...props}
+      ref={fit}
+      onInput={(e) => fit(e.currentTarget)}
+      className={`${inputCls} resize-none overflow-hidden ${props.className ?? ''}`}
+    />
+  );
+}
+
+/** Крупное поле заголовка: переносит длинное название на новую строку, Enter не добавляет строку. */
+export function TitleInput({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const fit = (el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  };
+  return (
+    <textarea
+      rows={1}
+      {...props}
+      ref={fit}
+      onInput={(e) => fit(e.currentTarget)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.currentTarget.blur();
+        }
+        props.onKeyDown?.(e);
+      }}
+      className={`block w-full resize-none overflow-hidden rounded-xl border border-transparent bg-transparent px-2 py-1 font-serif font-semibold text-heading hover:border-line focus:border-accent focus:outline-none ${className}`}
+    />
+  );
+}

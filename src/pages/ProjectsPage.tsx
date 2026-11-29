@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { Button } from '../components/Button';
@@ -7,6 +7,7 @@ import { Menu } from '../components/Menu';
 import { ProjectFormDialog } from '../components/ProjectFormDialog';
 import { useToast } from '../components/Toast';
 import { createProject, useProjects } from '../storage/projects';
+import { createDemoProject, demoWasCreated } from '../storage/demo';
 import type { Project } from '../storage/types';
 import { formatDate, t } from '../i18n';
 import { BackupPanel } from './BackupPanel';
@@ -18,6 +19,21 @@ export function ProjectsPage() {
   const toast = useToast();
   const [creating, setCreating] = useState(false);
   const { menuItems, dialogs } = useProjectActions();
+
+  // При самом первом запуске (проектов нет) сразу добавляем пример «Демо-мир».
+  const demoStarted = useRef(false);
+  useEffect(() => {
+    if (projects && projects.length === 0 && !demoWasCreated() && !demoStarted.current) {
+      demoStarted.current = true;
+      void createDemoProject();
+    }
+  }, [projects]);
+
+  const addDemo = async () => {
+    const id = await createDemoProject();
+    toast(t.demo.created);
+    navigate(`/project/${id}`);
+  };
 
   return (
     <>
@@ -52,6 +68,15 @@ export function ProjectsPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {projects && (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line px-5 py-4">
+            <Button variant="ghost" onClick={addDemo} className="border border-line">
+              {t.demo.offer}
+            </Button>
+            <span className="text-sm text-muted">{t.demo.offerHint}</span>
+          </div>
         )}
 
         <BackupPanel hasProjects={!!projects?.length} />

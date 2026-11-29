@@ -7,7 +7,7 @@ import { NOTE_MIN_HEIGHT, NOTE_STYLE, NOTE_TEXT, NOTE_WIDTH } from './constants'
 import type { NoteFlowNode } from './model';
 import { t } from '../i18n';
 
-const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
+export const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
 /** Записка-стикер на доске. */
 export const NoteNode = memo(function NoteNode({ id, data, selected }: NodeProps<NoteFlowNode>) {
@@ -66,7 +66,7 @@ export const NoteNode = memo(function NoteNode({ id, data, selected }: NodeProps
               <ToolBtn label={t.board.connect} onClick={() => api.startConnect(id)}>
                 <ArrowRightIcon />
               </ToolBtn>
-              <ToolBtn label={t.board.deleteNote} onClick={() => api.deleteNote(id)} danger>
+              <ToolBtn label={t.board.deleteNote} onClick={() => api.removeNode(id)} danger>
                 <TrashIcon />
               </ToolBtn>
             </>
@@ -123,7 +123,7 @@ export const NoteNode = memo(function NoteNode({ id, data, selected }: NodeProps
   );
 });
 
-function ToolBtn({
+export function ToolBtn({
   label,
   onClick,
   danger,
