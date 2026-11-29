@@ -4,6 +4,9 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/literata';
 import './index.css';
 import { App } from './App';
+import { initInstallPrompt } from './pwa/install';
+
+initInstallPrompt();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

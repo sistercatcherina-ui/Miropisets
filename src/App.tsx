@@ -7,6 +7,7 @@ import { CardsPage } from './pages/CardsPage';
 import { CardPage } from './pages/CardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { BookPage } from './pages/BookPage';
+import { InstallPage } from './pages/InstallPage';
 import { PwaWatcher } from './PwaWatcher';
 
 // HashRouter: адреса вида …/Miropisets/#/project/123 — так страницы
@@ -22,6 +23,7 @@ export function App() {
           <Route path="/project/:id/cards" element={<CardsPage />} />
           <Route path="/project/:id/card/:cardId" element={<CardPage />} />
           <Route path="/project/:id/book/:bookId" element={<BookPage />} />
+          <Route path="/install" element={<InstallPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
