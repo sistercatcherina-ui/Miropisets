@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+/* Тёмная тема включается классом .dark на <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Палитра «Мирописца».
+  Основа — оттенки синего, акцент — фуксия (точечно: главные кнопки, ИИ, выделение).
+  Все цвета заданы через переменные, чтобы светлая и тёмная темы менялись в одном месте.
+*/
+:root {
+  --bg: #eef5fc;
+  --surface: #ffffff;
+  --surface-2: #e2edfa;
+  --border: #c7d8ee;
+  --text: #13284a;
+  --muted: #4a5f80;
+  --heading: #0f2a57;
+  --primary: #1e4b8f;
+  --primary-hover: #173c75;
+  --primary-soft: #dbe8f8;
+  --accent: #c21a80;
+  --accent-hover: #a3146b;
+  --accent-soft: #fbe4f2;
+  --accent-text: #b0166f;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  --ring: #c21a80;
+  --shadow: 0 1px 2px rgb(15 42 87 / 0.06), 0 4px 16px rgb(15 42 87 / 0.07);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1730;
+  --surface: #13254a;
+  --surface-2: #1a3160;
+  --border: #2a4475;
+  --text: #e5eefb;
+  --muted: #a8bbd9;
+  --heading: #f2f7ff;
+  --primary: #2f63b3;
+  --primary-hover: #3a71c4;
+  --primary-soft: #1d3866;
+  --accent: #c21a80;
+  --accent-hover: #d42a8f;
+  --accent-soft: #43183d;
+  --accent-text: #f58bc9;
+  --danger: #b42318;
+  --danger-soft: #4a1a1f;
+  --ring: #f58bc9;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-heading: var(--heading);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-card: var(--shadow);
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+}
+
+html {
+  font-size: 18px; /* крупный читаемый шрифт */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  min-height: 100dvh;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  color: var(--heading);
+  line-height: 1.25;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+dialog::backdrop {
+  background: rgb(8 18 40 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

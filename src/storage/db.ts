@@ -1,0 +1,40 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { Project } from './types';
+
+/**
+ * База данных в браузере (IndexedDB).
+ *
+ * ПРАВИЛО МИГРАЦИЙ: старые версии не меняем и не удаляем.
+ * Чтобы изменить структуру, добавляем новую версию: this.version(2).stores({...}).upgrade(...)
+ * Dexie сам аккуратно переведёт данные пользователя на новую версию.
+ *
+ * Таблицы, принадлежащие проекту (доски, карточки и т. д.), должны иметь поле projectId
+ * и быть перечислены в PROJECT_TABLES — тогда они автоматически попадут
+ * в резервную копию и удалятся вместе с проектом.
+ */
+export class MiropisetsDB extends Dexie {
+  projects!: EntityTable<Project, 'id'>;
+
+  constructor(name = 'miropisets') {
+    super(name);
+    this.version(1).stores({
+      projects: 'id, updatedAt',
+    });
+  }
+}
+
+export const db = new MiropisetsDB();
+
+/** Таблицы с данными проекта (с полем projectId). Пока пусто — появятся на следующих этапах. */
+export const PROJECT_TABLES: readonly string[] = [];
+
+/** Просим браузер не стирать данные при нехватке места (особенно важно на iPad). */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (navigator.storage?.persisted && (await navigator.storage.persisted())) return true;
+    if (navigator.storage?.persist) return await navigator.storage.persist();
+  } catch {
+    /* браузер не поддерживает — не страшно */
+  }
+  return false;
+}
